@@ -40,6 +40,7 @@ export const projects: Project[] = [
     summary: 'OHT 반송 장치의 STM32 X축·Z축/집게 베어메탈 펌웨어와 Jetson SPI 슬레이브 통신 담당',
     description: '반도체 공장의 천장 반송 장치(OHT)와 Load Port를 축소해 구현한 팀 프로젝트입니다. PyQt6 GUI가 TCP로 작업을 지시하면 Jetson Orin Nano의 중앙 FSM이 SPI로 X축·Z축 STM32를 제어하고, E84 신호로 Load Port와 FOUP를 주고받습니다. 저는 STM32F411 두 보드의 펌웨어를 맡아 HAL과 RTOS 없이 레지스터 수준에서 X축 스텝모터 주행, Z축 리니어 액추에이터 승강과 집게 파지, 24바이트 SPI 슬레이브 통신을 구현했습니다.',
     category: 'STM32 / BARE-METAL FIRMWARE', tags: ['C', 'STM32F411', 'Bare-metal', 'SPI · DMA', 'Stepper Motor', 'Jetson Orin Nano', 'FSM', 'Interlock'],
+    videos: [{ label: 'OHT 반송 시연 영상', src: '/videos/oht-transport-demo.mp4' }],
     image: '/images/oht_system.svg',
     fallback: 'pcb', github: 'https://github.com/takecareYata/oht_project',
     role: 'STM32 X축·Z축/집게 펌웨어 · SPI 슬레이브 통신',
@@ -52,6 +53,7 @@ export const projects: Project[] = [
       '축 간 인터록(Z가 상단일 때만 X 이동, X가 정지·정거장일 때만 PICK/PLACE), STOP 최우선 처리, 통신 500ms 단절 시 정지, IWDG 워치독 적용',
       'Jetson용 X·Z 시퀀스 벤치 도구와 센서 없이 전체 시퀀스를 돌려 보는 벤치 전용 빌드 옵션 작성'
     ],
+    diagrams: [{ label: '시스템 구성도', src: '/images/oht_system.svg' }],
     solving: [
       {
         kind: 'issue', title: '두 보드를 함께 연결하면 SPI 응답 CRC 오류',
