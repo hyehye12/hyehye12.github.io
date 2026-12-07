@@ -35,7 +35,65 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: 'smart-fan', index: '01', title: 'Jetson Smart Fan Controller',
+    slug: 'oht-transport', index: '01', title: 'OHT Transport System',
+    subtitle: 'Jetson × STM32 반도체 물류 반송 시스템 (OHT · Load Port)',
+    summary: 'OHT 반송 장치의 STM32 X축·Z축/집게 베어메탈 펌웨어와 Jetson SPI 슬레이브 통신 담당',
+    description: '반도체 공장의 천장 반송 장치(OHT)와 Load Port를 축소해 구현한 팀 프로젝트입니다. PyQt6 GUI가 TCP로 작업을 지시하면 Jetson Orin Nano의 중앙 FSM이 SPI로 X축·Z축 STM32를 제어하고, E84 신호로 Load Port와 FOUP를 주고받습니다. 저는 STM32F411 두 보드의 펌웨어를 맡아 HAL과 RTOS 없이 레지스터 수준에서 X축 스텝모터 주행, Z축 리니어 액추에이터 승강과 집게 파지, 24바이트 SPI 슬레이브 통신을 구현했습니다.',
+    category: 'STM32 / BARE-METAL FIRMWARE', tags: ['C', 'STM32F411', 'Bare-metal', 'SPI · DMA', 'Stepper Motor', 'Jetson Orin Nano', 'FSM', 'Interlock'],
+    image: '/images/oht_system.svg',
+    fallback: 'pcb', github: 'https://github.com/takecareYata/oht_project',
+    role: 'STM32 X축·Z축/집게 펌웨어 · SPI 슬레이브 통신',
+    period: '2026.11 ~ 2026.12', team: '4인 팀 프로젝트',
+    features: [
+      'CMSIS 레지스터 정의만 사용한 베어메탈 펌웨어를 BSP → Driver → Service → App 4계층으로 구성하고, 같은 소스를 BOARD 옵션으로 X축 보드와 Z축·집게 보드에 나눠 빌드',
+      'X축: TIM1 PWM으로 TB6600 STEP 펄스를 만들어 최고 4000Hz까지 가감속하고 목표 펄스에서 정확히 정지, A/B 포토인터럽터로 원점 탐색과 위치 보정 (이동 거리 59,200펄스 실측 보정)',
+      'Z축·집게: L298N으로 리니어 액추에이터 2개를 함께 구동하고, 28BYJ-48 집게를 하프스텝 제어, KW-10R 스위치의 NO/NC 조합으로 접촉·파지 상실·배선 이상을 구분해 PICK/PLACE 시퀀스 구현',
+      'SPI2 슬레이브 + DMA로 24바이트 프레임 송수신, CRC-16/CCITT 검증, seq·ack_seq·op_seq로 중복 실행 방지와 작업 접수·완료를 분리해 보고',
+      '축 간 인터록(Z가 상단일 때만 X 이동, X가 정지·정거장일 때만 PICK/PLACE), STOP 최우선 처리, 통신 500ms 단절 시 정지, IWDG 워치독 적용',
+      'Jetson용 X·Z 시퀀스 벤치 도구와 센서 없이 전체 시퀀스를 돌려 보는 벤치 전용 빌드 옵션 작성'
+    ],
+    solving: [
+      {
+        kind: 'issue', title: '두 보드를 함께 연결하면 SPI 응답 CRC 오류',
+        problem: 'X·Z 보드의 MISO를 같은 선에 연결하면 응답 CRC가 깨지고, 한쪽 MISO를 빼면 정상으로 동작했습니다.',
+        cause: 'STM32F4의 SPI 슬레이브는 CS가 HIGH여도 MISO를 계속 출력해, 선택되지 않은 보드가 선택된 보드의 응답과 충돌했습니다.',
+        solution: 'NSS 외부 인터럽트에서 CS 하강 시 PB14를 SPI 출력으로, 상승 시 입력(high-Z)으로 전환하도록 펌웨어를 수정하고, 보드마다 MISO에 330Ω 직렬 저항을 넣어 전환 순간의 충돌 전류를 제한했습니다.',
+        result: '두 보드를 동시에 연결한 상태에서 응답을 확인할 수 있게 됐고, 일부 늦은 응답은 CRC로 걸러 다음 조회에서 다시 받도록 했습니다.'
+      },
+      {
+        kind: 'issue', title: '프레임마다 다르게 밀리는 비트 (CS 글리치 1,519회)',
+        problem: '수신 프레임의 비트 밀림이 매번 달랐고, 프레임 도중 CS 하강을 세는 진단 카운터가 1,519회까지 증가했습니다.',
+        cause: '브레드보드를 거친 CS 배선과 외부 풀업 구성에서 CS선이 프레임 도중 튀었습니다.',
+        solution: 'CS를 Jetson에서 STM32 PB12로 점퍼 직결하고 외부 풀업을 제거해 내부 풀업만 사용했으며, CS선을 SCK와 떨어뜨려 배선했습니다.',
+        result: '직결 후 Z축 하강·상승이 응답 확인까지 통과했습니다.'
+      },
+      {
+        kind: 'issue', title: 'SPI mode 2에서 프레임 앞부분 1비트 밀림',
+        problem: 'STM32와 Jetson 양쪽에서 프레임 앞부분이 1비트씩 밀린 값으로 수신됐습니다.',
+        cause: 'Jetson이 유휴 상태에서 SCK를 LOW로 잡고 있어, CPOL=1 설정에서는 전송 시작과 끝에 가짜 클록 엣지가 생겼습니다.',
+        solution: '양쪽을 mode 0(CPOL=0, CPHA=0)으로 맞추고 SCK 핀에 내부 풀다운을 걸었습니다. Jetson의 실제 SPI 모드는 드라이버에서 다시 읽어 확인하도록 했습니다.',
+        result: '비트 밀림이 사라졌고, 모드를 바꿀 때는 Jetson과 STM32 설정을 함께 바꾸는 규칙을 정했습니다.'
+      },
+      {
+        kind: 'design', title: '"응답 없음"의 원인을 구분하기 위한 진단 변수',
+        problem: '응답이 없을 때 프레임이 깨진 것인지, 보드가 리셋된 것인지, 명령이 거부된 것인지 구분할 수 없어 디버깅이 추측에 의존했습니다.',
+        solution: '헤더·축·CRC 오류 등 프레임을 버린 이유별 개수와 리셋 원인, CS 엣지·글리치 횟수를 진단 구조체에 기록하고, 오류 코드를 STOP·LINK·SENSOR·TIMEOUT·INTERLOCK·GRIP 등으로 세분화해 응답 프레임에 담았습니다.',
+        result: '이후 SPI·배선·센서 문제를 기록으로 구분해 12건의 트러블슈팅을 증상 → 원인 → 해결 순서로 문서화했습니다.'
+      },
+      {
+        kind: 'design', title: '중복 명령과 정지 명령의 우선순위',
+        problem: '통신 오류로 같은 명령이 다시 오면 이동이 두 번 실행될 수 있고, 동작 중에도 STOP은 반드시 즉시 처리되어야 합니다.',
+        solution: '16비트 seq로 새 명령만 실행하고 같은 seq·내용은 재실행하지 않으며, 접수(ack_seq)와 센서로 확인한 실제 완료(op_seq)를 따로 보고했습니다. STOP은 seq와 동작 상태 검사를 건너뛰어 즉시 출력을 끄고, 새 ARM 전까지 이전 명령을 재개하지 않도록 했습니다.'
+      }
+    ],
+    repositoryNote: '링크는 팀 저장소입니다. 제가 작성한 STM32 X축·Z축/집게 펌웨어와 트러블슈팅 문서는 feature/-stm32_x 브랜치의 stm32_x 폴더에 있습니다. Jetson 중앙 제어(oht_controller), PyQt6 GUI, Load Port 펌웨어는 팀원이 담당했습니다.',
+    resources: [
+      { label: 'STM32 X·Z 펌웨어 (stm32_x)', url: 'https://github.com/takecareYata/oht_project/tree/feature/-stm32_x/stm32_x' },
+      { label: 'SPI 트러블슈팅 기록', url: 'https://github.com/takecareYata/oht_project/blob/feature/-stm32_x/stm32_x/TROUBLESHOOTING.md' }
+    ]
+  },
+  {
+    slug: 'smart-fan', index: '02', title: 'Jetson Smart Fan Controller',
     subtitle: 'Linux 기반 스마트 선풍기 제어 시스템',
     summary: '스마트 선풍기의 LCD 출력과 BMP180 온도·기압 센서 연동 담당',
     description: 'Jetson Orin Nano와 Linux 기반의 스마트 선풍기 팀 프로젝트입니다. I2C로 BMP180 센서의 온도·기압을 읽고, 팬 상태·동작 모드·온도·속도 단계를 16×2 LCD에 표시하는 부분을 담당했습니다.',
@@ -66,7 +124,7 @@ export const projects: Project[] = [
     repositoryNote: '링크는 팀 프로젝트 저장소입니다. 모터 커널 드라이버와 엔코더 코드는 다른 팀원이 작성한 코드로, 제가 작성한 코드는 아닙니다.'
   },
   {
-    slug: 'vehicle', index: '02', title: 'Vehicle Control System',
+    slug: 'vehicle', index: '03', title: 'Vehicle Control System',
     subtitle: 'STM32 × Qt 차량 전장 모니터링',
     summary: '차량 조작과 상태 확인을 위한 Qt 사용자 화면 담당',
     description: 'STM32와 Qt를 연결한 차량 전장 제어·모니터링 팀 프로젝트입니다. 차량을 조작하고 상태를 확인하는 Qt UI를 담당했습니다. 화면의 조작 영역과 정보 표시 영역을 구성했습니다.',
@@ -78,7 +136,7 @@ export const projects: Project[] = [
     features: ['Qt 기반 차량 전장 사용자 화면 구성', '차량 조작을 위한 UI 요소 배치', '차량 상태를 확인하는 정보 표시 영역 구성']
   },
   {
-    slug: 'board-guard', index: '03', title: 'Board Guard',
+    slug: 'board-guard', index: '04', title: 'Board Guard',
     subtitle: 'AI 기반 PCB 불량 검사·관리 시스템',
     summary: 'PCB 검사 결과를 사용자 인터페이스와 데이터베이스에 연결한 팀 프로젝트',
     description: '카메라로 PCB를 검사하고 판정 결과와 이력을 관리하는 팀 프로젝트입니다. UI·UX와 DB를 담당해 검사 상태를 확인하는 화면과 검사 이력의 저장·조회 기능을 구성했습니다.',
@@ -102,7 +160,7 @@ export const projects: Project[] = [
     ]
   },
   {
-    slug: 'basys3-i2c-sensor-monitor', index: '04', title: 'Basys3 I2C Sensor Monitor',
+    slug: 'basys3-i2c-sensor-monitor', index: '05', title: 'Basys3 I2C Sensor Monitor',
     videos: [
       { label: 'basys3-i2c-sensor-monitor 시연 영상', src: '/videos/basys3-i2c-sensor-monitor.mp4' },
     ],
@@ -138,7 +196,7 @@ export const projects: Project[] = [
     repositoryNote: '저장소에는 제가 구현한 슬레이브 RTL, 테스트벤치, Qt 모니터와 팀 발표자료·시연 영상이 포함되어 있습니다. 마스터 보드의 I2C 제어와 OLED 출력은 팀원이 담당했습니다.'
   },
   {
-    slug: 'avr-auto-car', index: '05', title: 'AVR RC Car',
+    slug: 'avr-auto-car', index: '06', title: 'AVR RC Car',
     videos: [
       { label: '자율주행 시연', src: '/videos/avr-auto-car-autonomous.mp4' },
       { label: '수동 조종 시연', src: '/videos/avr-auto-car-manual.mp4' }
@@ -169,7 +227,7 @@ export const projects: Project[] = [
     resources: [{ label: '발표 자료', url: 'https://github.com/AI-System-Semiconductor-SW-Develop/avr-projects/blob/main/auto-car/docs/presentation.pptx' }]
   },
   {
-    slug: 'avr-rtc-calculator', index: '06', title: 'RTC Calculator',
+    slug: 'avr-rtc-calculator', index: '07', title: 'RTC Calculator',
     videos: [{ label: 'RTC LCD 계산기 시연', src: '/videos/avr-rtc-calculator.mp4' }],
     subtitle: 'ATmega128A 기반 시계·계산기',
     summary: 'RTC 시계·계산기 팀 프로젝트에서 수식 계산과 버튼 입력 담당',
@@ -182,7 +240,7 @@ export const projects: Project[] = [
     resources: [{ label: '발표 자료', url: 'https://github.com/AI-System-Semiconductor-SW-Develop/avr-projects/blob/main/rtc-calculator/docs/presentation.pptx' }]
   },
   {
-    slug: 'jetson-rps-game', index: '07', title: 'Vision RPS Game',
+    slug: 'jetson-rps-game', index: '08', title: 'Vision RPS Game',
     videos: [{ label: 'RPS Game 시연', src: '/videos/rcp_game_project.mp4' }],
     subtitle: '카메라로 손동작을 인식하는 가위바위보 게임',
     summary: 'Jetson에서 TensorRT 추론부터 승패 판정과 PyQt5 게임 화면까지 구현',
@@ -208,7 +266,7 @@ export const projects: Project[] = [
     ]
   },
   {
-    slug: 'stm32-motor-control', index: '08', title: 'STM32 Motor Control',
+    slug: 'stm32-motor-control', index: '09', title: 'STM32 Motor Control',
     subtitle: '인터럽트와 FSM 기반 모터 방향·속도 제어',
     summary: '버튼과 UART 입력으로 모터 방향·속도·정지를 제어하는 펌웨어',
     description: 'STM32에서 버튼으로 회전 방향을 바꾸고 UART 명령으로 PWM 속도를 조절하는 모터 제어 프로젝트입니다. 정지·정회전·역회전·전환 대기 상태를 나누고, 방향을 바꾸기 전에 잠시 정지하도록 구성했습니다. 인터럽트에서는 이벤트를 기록하고 메인 루프에서 모터 동작을 처리합니다.',
@@ -226,7 +284,7 @@ export const projects: Project[] = [
     ]
   },
   {
-    slug: 'stm32-ws2812b', index: '09', title: 'WS2812B LED Control',
+    slug: 'stm32-ws2812b', index: '10', title: 'WS2812B LED Control',
     subtitle: 'PWM·DMA를 이용한 LED 데이터 전송',
     summary: 'STM32 타이머와 DMA를 연결해 WS2812B LED 4개의 GRB 데이터 전송',
     description: 'WS2812B LED의 GRB 데이터를 PWM 듀티 값으로 변환해 DMA로 전송하는 프로젝트입니다. LED 4개에 필요한 96비트 버퍼를 구성하고 TIM2 PWM 출력과 DMA를 연결했습니다. 전송 사이의 리셋 구간은 TIM4 원샷 타이머로 처리했습니다.',
@@ -259,7 +317,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'fpga-microwave-controller',
-    index: '10',
+    index: '11',
     videos: [{ label: 'micor_wave_controller_시연', src: '/videos/micor_wave_FPGA_project.mp4' }],
     title: 'FPGA Microwave Controller',
     subtitle: 'Verilog 기반 전자레인지 통합 제어',

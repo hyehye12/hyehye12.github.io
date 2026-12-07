@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+  </defs>
+  <rect width="1200" height="640" fill="#ffffff"/>
+
+  <!-- GUI -->
+  <rect x="40" y="250" width="220" height="140" rx="10" fill="#fafafa" stroke="#cfcfcf" stroke-width="1.5"/>
+  <text x="150" y="292" text-anchor="middle" font-size="13" fill="#777" letter-spacing="1.5">OPERATOR PC</text>
+  <text x="150" y="322" text-anchor="middle" font-size="21" font-weight="600" fill="#111">PyQt6 GUI</text>
+  <text x="150" y="350" text-anchor="middle" font-size="14" fill="#555">작업 지시 · 상태/알람</text>
+  <text x="150" y="370" text-anchor="middle" font-size="14" fill="#555">관리자 모드</text>
+
+  <!-- TCP -->
+  <line x1="262" y1="320" x2="388" y2="320" stroke="#555" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="325" y="308" text-anchor="middle" font-size="14" font-weight="600" fill="#333">TCP</text>
+
+  <!-- Jetson -->
+  <rect x="390" y="190" width="270" height="260" rx="10" fill="#fafafa" stroke="#cfcfcf" stroke-width="1.5"/>
+  <text x="525" y="226" text-anchor="middle" font-size="13" fill="#777" letter-spacing="1.5">CENTRAL CONTROLLER</text>
+  <text x="525" y="256" text-anchor="middle" font-size="21" font-weight="600" fill="#111">Jetson Orin Nano</text>
+  <rect x="415" y="276" width="220" height="34" rx="6" fill="#fff" stroke="#ddd"/>
+  <text x="525" y="298" text-anchor="middle" font-size="14" fill="#333">TScontrol · 중앙 FSM</text>
+  <rect x="415" y="318" width="105" height="34" rx="6" fill="#fff" stroke="#ddd"/>
+  <text x="467" y="340" text-anchor="middle" font-size="14" fill="#333">TStcp</text>
+  <rect x="530" y="318" width="105" height="34" rx="6" fill="#fff" stroke="#ddd"/>
+  <text x="582" y="340" text-anchor="middle" font-size="14" fill="#333">TSspi</text>
+  <rect x="415" y="360" width="220" height="34" rx="6" fill="#fff" stroke="#ddd"/>
+  <text x="525" y="382" text-anchor="middle" font-size="14" fill="#333">TSe84 · E84 Active</text>
+  <text x="525" y="425" text-anchor="middle" font-size="13" fill="#777">Linux · C · 태스크/큐</text>
+
+  <!-- SPI bus -->
+  <path d="M662 270 H740 V130 H818" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M740 270 V320 H818" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <text x="700" y="122" text-anchor="middle" font-size="14" font-weight="600" fill="#333">SPI v2</text>
+  <text x="700" y="140" text-anchor="middle" font-size="12" fill="#666">24B · CRC-16</text>
+  <text x="782" y="122" text-anchor="middle" font-size="12" fill="#666">CS0</text>
+  <text x="782" y="312" text-anchor="middle" font-size="12" fill="#666">CS1</text>
+
+  <!-- E84 -->
+  <path d="M662 400 H740 V530 H818" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="700" y="550" text-anchor="middle" font-size="14" font-weight="600" fill="#333">E84 PIO</text>
+
+  <!-- My part highlight -->
+  <rect x="800" y="40" width="370" height="380" rx="14" fill="#f4f0fd" stroke="#a184e8" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1150" y="66" text-anchor="end" font-size="13" font-weight="700" fill="#7653b9" letter-spacing="1.5">MY PART</text>
+
+  <!-- STM32 X -->
+  <rect x="820" y="78" width="330" height="140" rx="10" fill="#fff" stroke="#a184e8" stroke-width="2"/>
+  <text x="840" y="108" font-size="13" fill="#7653b9" letter-spacing="1.5">STM32F411 ② · BOARD=2</text>
+  <text x="840" y="136" font-size="21" font-weight="600" fill="#111">X축 주행</text>
+  <text x="840" y="164" font-size="14" fill="#444">TB6600 스텝모터 · TIM1 펄스 가감속</text>
+  <text x="840" y="186" font-size="14" fill="#444">A/B 포토인터럽터 원점·위치 보정</text>
+  <text x="840" y="206" font-size="13" fill="#777">SPI2 Slave + DMA · Bare-metal</text>
+
+  <!-- STM32 Z -->
+  <rect x="820" y="256" width="330" height="148" rx="10" fill="#fff" stroke="#a184e8" stroke-width="2"/>
+  <text x="840" y="286" font-size="13" fill="#7653b9" letter-spacing="1.5">STM32F411 ① · BOARD=1</text>
+  <text x="840" y="314" font-size="21" font-weight="600" fill="#111">Z축 승강 · 집게</text>
+  <text x="840" y="342" font-size="14" fill="#444">L298N 리니어 액추에이터 ×2</text>
+  <text x="840" y="364" font-size="14" fill="#444">28BYJ-48 집게 · KW-10R 접촉 판정</text>
+  <text x="840" y="386" font-size="13" fill="#777">PICK / PLACE 시퀀스 · 인터록</text>
+
+  <!-- interlock between axes -->
+  <line x1="1110" y1="220" x2="1110" y2="254" stroke="#a184e8" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="1100" y="242" text-anchor="end" font-size="12" fill="#7653b9">relay/remote 인터록</text>
+
+  <!-- Load port -->
+  <rect x="820" y="460" width="330" height="140" rx="10" fill="#fafafa" stroke="#cfcfcf" stroke-width="1.5"/>
+  <text x="840" y="490" font-size="13" fill="#777" letter-spacing="1.5">STM32F411 ③</text>
+  <text x="840" y="518" font-size="21" font-weight="600" fill="#111">Load Port</text>
+  <text x="840" y="546" font-size="14" fill="#444">E84 Passive FSM · TP1~TP5</text>
+  <text x="840" y="568" font-size="14" fill="#444">HC-SR04 FOUP 감지</text>
+
+</svg>

@@ -300,3 +300,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 .solving-item dl{grid-template-columns:1fr;gap:2px}
 .solving-item dd{margin-bottom:10px}
 }
+/* Main project: full-width card at the top of Selected Projects */
+.project-card.is-main{grid-column:1/-1}
+.project-card.is-main .project-visual{height:auto;aspect-ratio:1200/640}
+.project-visual img[src$=".svg"]{object-fit:contain}
+.main-badge{display:inline-block;margin-right:10px;padding:2px 8px;border:1px solid var(--accent);border-radius:999px;color:#7653b9;font-weight:700;font-size:11px;letter-spacing:.08em}
+@media (max-width:760px){.project-card.is-main .project-visual{height:auto}}

@@ -56,10 +56,10 @@ function ImagePanel({ project, detail = false }: { project: Project; detail?: bo
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  return <article className="project-card group">
+  return <article className={`project-card group ${project.slug === mainSlug ? 'is-main' : ''}`}>
     {project.videos?.length ? <ImagePanel project={project} /> : <Link to={`/projects/${project.slug}`} aria-label={`${project.title} 상세 보기`}><ImagePanel project={project} /></Link>}
     <Link to={`/projects/${project.slug}`} className="project-card-link">
-    <div className="project-card-meta"><span>{project.category}</span><ArrowUpRight size={17}/></div>
+    <div className="project-card-meta"><span>{project.slug === mainSlug && <b className="main-badge">MAIN PROJECT</b>}{project.category}</span><ArrowUpRight size={17}/></div>
     <h3>{project.title}</h3><p>{project.summary}</p><p className="project-role">담당 · {project.role}</p>
     <div className="tag-list">{project.tags.slice(0,4).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
     </Link>
@@ -87,7 +87,8 @@ function AboutMe() {
   </section>;
 }
 
-const featuredSlugs = ['avr-auto-car', 'basys3-i2c-sensor-monitor', 'jetson-rps-game', 'smart-fan'];
+const mainSlug = 'oht-transport';
+const featuredSlugs = [mainSlug, 'avr-auto-car', 'basys3-i2c-sensor-monitor', 'jetson-rps-game', 'smart-fan'];
 const featuredProjects = featuredSlugs.flatMap(slug => projects.filter(project => project.slug === slug));
 const otherProjects = projects.filter(project => !featuredSlugs.includes(project.slug));
 
